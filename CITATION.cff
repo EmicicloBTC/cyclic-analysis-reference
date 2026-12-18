@@ -1,0 +1,59 @@
+cff-version: 1.2.0
+title: "Cyclic Analysis & J. M. Hurst Reference — Open Educational Formulas, Scripts & Benchmarks"
+message: "If you reference these educational scripts, formulas, or synthetic benchmarks, please cite this repository and the linked primary sources."
+type: software
+authors:
+  - name: "Emiciclo"
+    website: "https://www.emiciclo.com/"
+url: "https://www.emiciclo.com/cyclepedia/en/"
+license: MIT
+date-released: "2026-12-18"
+version: "1.0.0"
+abstract: >-
+  Open educational reference implementing classical public formulations of
+  J. M. Hurst cyclic analysis (1970, 1974), post-1970 public conventions for
+  Future Lines of Demarcation (FLD) and Valid Trend Lines (VTL), honest-tail
+  Centered Moving Averages (CMA), standard Discrete Fourier Transform (DFT)
+  periodograms, and the classical Bartels (1935) test for periodic persistence
+  on synthetic benchmark data. Contains no proprietary trading engine logic
+  and does not constitute financial advice.
+keywords:
+  - cyclic-analysis
+  - j-m-hurst
+  - nominal-model
+  - future-line-of-demarcation
+  - valid-trend-line
+  - centered-moving-average
+  - discrete-fourier-transform
+  - bartels-test
+  - pine-script-v6
+  - time-series
+references:
+  - type: book
+    title: "The Profit Magic of Stock Transaction Timing"
+    authors:
+      - family-names: "Hurst"
+        given-names: "J. M."
+    year: 1970
+    publisher:
+      name: "Prentice-Hall"
+  - type: article
+    title: "Cyclic Analysis"
+    authors:
+      - family-names: "Hurst"
+        given-names: "J. M."
+    journal: "Reason"
+    year: 1974
+    month: 5
+    url: "https://reason.com/1974/05/01/cyclic-analysis/"
+  - type: article
+    title: "Random fluctuations, persistence, and quasi-persistence in geophysical and cosmical periodicities"
+    authors:
+      - family-names: "Bartels"
+        given-names: "Julius"
+    journal: "Terrestrial Magnetism and Atmospheric Electricity"
+    volume: 40
+    issue: 1
+    year: 1935
+    start: 1
+    end: 60

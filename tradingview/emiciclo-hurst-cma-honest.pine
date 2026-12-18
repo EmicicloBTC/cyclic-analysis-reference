@@ -1,0 +1,163 @@
+//@version=6
+// =============================================================================
+// Emiciclo — Hurst Centered Moving Average (Honest Tail)
+// Open-source educational illustration of J. M. Hurst's centered moving average
+// from The Profit Magic of Stock Transaction Timing (1970, Ch. 3 & Appendix IV).
+//
+// Documentation & historical notes:
+//   https://www.emiciclo.com/cyclepedia/en/metodologie/hurst/cyclic-moving-averages-hurst/
+//
+// Why the right-edge tail stays BLANK:
+//   A centered moving average of odd span N = 2k + 1 places the mean of
+//   [t - k, ..., t + k] at bar t. At the latest observed bar T, the last
+//   truly computable point is T - k, where k = floor(N / 2). The final k bars
+//   cannot be computed without future observations.
+//
+//   For even span N, this script uses the standard 2 x N centered moving
+//   average (SMA of length 2 applied to SMA of length N; NIST e-Handbook),
+//   centering cleanly on integer index T - N / 2 with half-weighted endpoints.
+//
+//   NO endpoint fitting, NO extrapolation, NO fabricated tail.
+//
+// Disclaimer: Retrospective diagnostic tool only. Not real-time, not financial advice.
+// License: MIT (c) 2026 Emiciclo
+// =============================================================================
+
+indicator(
+     title = "Emiciclo — Hurst Centered Moving Average (Honest Tail)",
+     shorttitle = "Hurst CMA (Honest)",
+     overlay = true,
+     max_lines_count = 10,
+     max_labels_count = 10,
+     max_boxes_count = 10
+ )
+
+// --- Inputs ---
+string grpCma = "Centered Moving Average Settings"
+float src = input.source(close, "Price Source", group = grpCma)
+int span = input.int(
+     21,
+     "CMA Span N (bars)",
+     minval = 3,
+     maxval = 400,
+     group = grpCma,
+     tooltip = "Odd N uses a simple unweighted centered average of length N. Even N uses a standard 2xN centered average so the midpoint aligns on an integer bar."
+ )
+
+string grpTail = "Honest-Tail Visuals"
+bool showBoundary = input.bool(true, "Mark Last Computable Bar", group = grpTail)
+bool showBlankZone = input.bool(true, "Shade Uncomputable Right-Edge Tail", group = grpTail)
+bool showEnvelope = input.bool(
+     false,
+     "Show Historical Constant-% Envelope (Honest Tail)",
+     group = grpTail,
+     tooltip = "Optional visual band around the centered line using a fixed user percentage. Also stops honestly at T - floor(N/2)."
+ )
+float envPct = input.float(3.0, "Envelope Half-Width (%)", minval = 0.1, maxval = 50.0, step = 0.1, group = grpTail)
+
+string grpColors = "Visual Styling"
+color colCma = input.color(color.new(#1f77b4, 0), "CMA Line", group = grpColors)
+color colEnv = input.color(color.new(#1f77b4, 55), "Envelope Bands", group = grpColors)
+color colTail = input.color(color.new(#d62728, 25), "Tail Boundary Line", group = grpColors)
+color colZone = input.color(color.new(#d62728, 90), "Uncomputable Tail Zone", group = grpColors)
+bool showInfo = input.bool(true, "Show Honest-Tail Info Box", group = grpColors)
+
+// --- Exact Half-Cycle Shift (simple int required by plot offset) ---
+int halfLen = int(math.floor(span / 2))
+bool isOddSpan = (span % 2) == 1
+
+// Compute both SMAs unconditionally at top level for Pine v6 consistency.
+float rawSma = ta.sma(src, span)
+float dblSma = ta.sma(rawSma, 2)
+float cmaVal = isOddSpan ? rawSma : dblSma
+
+float envUpper = showEnvelope and not na(cmaVal) ? cmaVal * (1.0 + envPct / 100.0) : na
+float envLower = showEnvelope and not na(cmaVal) ? cmaVal * (1.0 - envPct / 100.0) : na
+
+// Negative offset places the mean computed at bar t onto its true midpoint t - halfLen.
+// Bars (T - halfLen + 1) ... T remain strictly blank (no extrapolation).
+plot(
+     cmaVal,
+     title = "Centered Moving Average (Honest)",
+     color = colCma,
+     linewidth = 2,
+     offset = -halfLen
+ )
+plot(
+     envUpper,
+     title = "Upper Envelope (Honest)",
+     color = colEnv,
+     linewidth = 1,
+     offset = -halfLen
+ )
+plot(
+     envLower,
+     title = "Lower Envelope (Honest)",
+     color = colEnv,
+     linewidth = 1,
+     offset = -halfLen
+ )
+
+// --- Mark the Exact Right-Edge Computability Boundary ---
+int safeTailLen = math.max(halfLen, 1)
+float tailHigh = ta.highest(high, safeTailLen)
+float tailLow = ta.lowest(low, safeTailLen)
+
+var line boundaryLine = na
+var label boundaryLabel = na
+var box blankZoneBox = na
+
+if barstate.islast and not na(cmaVal) and bar_index >= halfLen
+    int lastCompBar = bar_index - halfLen
+
+    if not na(boundaryLine)
+        line.delete(boundaryLine)
+    if not na(boundaryLabel)
+        label.delete(boundaryLabel)
+    if not na(blankZoneBox)
+        box.delete(blankZoneBox)
+
+    if showBoundary
+        boundaryLine := line.new(
+             x1 = lastCompBar,
+             y1 = tailLow,
+             x2 = lastCompBar,
+             y2 = tailHigh,
+             extend = extend.both,
+             color = colTail,
+             style = line.style_dashed,
+             width = 1
+         )
+        boundaryLabel := label.new(
+             x = lastCompBar,
+             y = tailHigh,
+             text = "Last computable CMA\n(bar T - " + str.tostring(halfLen) + ")\nRight tail needs future bars",
+             style = label.style_label_down,
+             color = color.new(#d62728, 15),
+             textcolor = color.white,
+             size = size.tiny
+         )
+
+    if showBlankZone and halfLen >= 1
+        blankZoneBox := box.new(
+             left = lastCompBar + 1,
+             top = tailHigh,
+             right = bar_index,
+             bottom = tailLow,
+             border_color = color.new(colTail, 65),
+             border_style = line.style_dotted,
+             bgcolor = colZone
+         )
+
+// --- Info Table ---
+var table infoTbl = table.new(position.top_right, 2, 4, border_width = 1, border_color = color.new(color.gray, 65))
+if barstate.islast and showInfo
+    string modeTxt = isOddSpan ? "Simple N (odd)" : "2xN centered (even)"
+    table.cell(infoTbl, 0, 0, "Hurst CMA (Honest)", text_color = color.white, bgcolor = color.new(color.black, 20), text_size = size.tiny)
+    table.cell(infoTbl, 1, 0, "N = " + str.tostring(span), text_color = color.white, bgcolor = color.new(color.black, 20), text_size = size.tiny)
+    table.cell(infoTbl, 0, 1, "Convention", text_color = color.silver, bgcolor = color.new(color.black, 35), text_size = size.tiny)
+    table.cell(infoTbl, 1, 1, modeTxt, text_color = colCma, bgcolor = color.new(color.black, 35), text_size = size.tiny)
+    table.cell(infoTbl, 0, 2, "Uncomputable tail", text_color = color.silver, bgcolor = color.new(color.black, 35), text_size = size.tiny)
+    table.cell(infoTbl, 1, 2, str.tostring(halfLen) + " bars (blank)", text_color = color.red, bgcolor = color.new(color.black, 35), text_size = size.tiny)
+    table.cell(infoTbl, 0, 3, "Status", text_color = color.silver, bgcolor = color.new(color.black, 45), text_size = size.tiny)
+    table.cell(infoTbl, 1, 3, "Retrospective only", text_color = color.orange, bgcolor = color.new(color.black, 45), text_size = size.tiny)

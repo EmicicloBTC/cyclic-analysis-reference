@@ -1,0 +1,327 @@
+//@version=6
+// =============================================================================
+// Emiciclo — Hurst VTL & Nominal Cycle Reference
+// Open-source educational helper illustrating:
+//   (1) Pivot-based candidate Valid Trend Lines (VTL) after pivot confirmation
+//       (zero repaint once confirmed after pivotRight bars), with optional
+//       parallel no-cut adjustment;
+//   (2) Toggleable on-chart reference table of J. M. Hurst's Table II-1
+//       classical Nominal Model (1970, p. 33).
+//
+// Historical boundary & documentation:
+//   VTL (1970 graphical def.): https://www.emiciclo.com/cyclepedia/en/glossario/valid-trend-line/
+//   Nominal Model (Table II-1): https://www.emiciclo.com/cyclepedia/en/fondamenti/hurst-nominal-cycles/
+//
+// Important methodological distinction:
+//   - Hurst's 1970 book (Ch. 4, pp. 78-79) defines a VTL graphically as the
+//     steepest downtrend line leading into an expected-lows window.
+//   - Post-1970 rules (Hickson / Sentient Trader) list four criteria:
+//       1. Connects two consecutive cycle extremes of the target degree.
+//       2. Must not cut through intermediate bars (shift parallel if violated).
+//       3. Downward VTL cannot bridge an intervening trough of a longer cycle.
+//       4. Directionality: downward VTL slopes down; upward VTL slopes up.
+//   Because standard pivots (ta.pivothigh / ta.pivotlow) do NOT perform
+//   multi-scale phasing, this script enforces consecutive pivots, optional
+//   parallel no-cut shifting (Rule 2), and directionality (Rule 4).
+//   Rule 3 and expected-window selection MUST be verified manually.
+//
+// Disclaimer: Educational tool only. Not financial advice.
+// License: MIT (c) 2026 Emiciclo
+// =============================================================================
+
+indicator(
+     title = "Emiciclo — Hurst VTL & Nominal Cycle Reference",
+     shorttitle = "Hurst VTL & Nominal",
+     overlay = true,
+     max_lines_count = 40,
+     max_labels_count = 40,
+     max_bars_back = 1000
+ )
+
+// --- Inputs ---
+string grpPivot = "Confirmed Pivot Settings"
+int pivotLeft = input.int(5, "Pivot Left Bars", minval = 2, maxval = 100, group = grpPivot)
+int pivotRight = input.int(
+     5,
+     "Pivot Right Bars (confirmation lag)",
+     minval = 2,
+     maxval = 100,
+     group = grpPivot,
+     tooltip = "Pivots are confirmed strictly pivotRight bars after occurrence. Zero repaint after confirmation."
+ )
+int maxPivotSpan = input.int(
+     250,
+     "Max Bars Between Connected Pivots",
+     minval = 10,
+     maxval = 500,
+     group = grpPivot
+ )
+
+string grpVtl = "Candidate VTL Rules"
+bool showDownVtl = input.bool(true, "Show Downward VTL (Two Pivot Highs)", group = grpVtl)
+bool showUpVtl = input.bool(true, "Show Upward VTL (Two Pivot Lows)", group = grpVtl)
+bool adjustNoCut = input.bool(
+     true,
+     "Rule 2: Parallel Shift (No Price Cut Between Pivots)",
+     group = grpVtl,
+     tooltip = "Shifts the line parallel outward until it no longer cuts any intermediate bar high (down VTL) or low (up VTL)."
+ )
+bool showBreakouts = input.bool(true, "Mark First Confirmed Close Break", group = grpVtl)
+int extendBars = input.int(30, "Right Extension (bars)", minval = 0, maxval = 200, group = grpVtl)
+
+string grpTbl = "Hurst 1970 Nominal Model Table (Table II-1)"
+bool showNominalTable = input.bool(true, "Show Table II-1 Reference", group = grpTbl)
+string tablePosStr = input.string(
+     "Top Right",
+     "Table Position",
+     options = ["Top Right", "Bottom Right", "Bottom Left", "Top Left"],
+     group = grpTbl
+ )
+
+string grpStyle = "Visual Styling"
+color colDnVtl = input.color(color.new(#d62728, 0), "Downward VTL", group = grpStyle)
+color colUpVtl = input.color(color.new(#2ca02c, 0), "Upward VTL", group = grpStyle)
+
+// --- Pivot Detection (confirmed strictly pivotRight bars later) ---
+float ph = ta.pivothigh(high, pivotLeft, pivotRight)
+float pl = ta.pivotlow(low, pivotLeft, pivotRight)
+
+// State for last two confirmed pivot highs
+var int prevPhX = na
+var float prevPhY = na
+var int lastPhX = na
+var float lastPhY = na
+
+// State for last two confirmed pivot lows
+var int prevPlX = na
+var float prevPlY = na
+var int lastPlX = na
+var float lastPlY = na
+
+// Active downward VTL parameters
+var int dnX1 = na
+var float dnY1 = na
+var int dnX2 = na
+var float dnSlope = na
+var bool dnBroken = false
+var line dnLine = na
+
+// Active upward VTL parameters
+var int upX1 = na
+var float upY1 = na
+var int upX2 = na
+var float upSlope = na
+var bool upBroken = false
+var line upLine = na
+
+// Helper: build downward VTL from two confirmed pivot highs (enforcing Rule 4 & optional Rule 2)
+if not na(ph)
+    int newX = bar_index - pivotRight
+    float newY = ph
+    prevPhX := lastPhX
+    prevPhY := lastPhY
+    lastPhX := newX
+    lastPhY := newY
+
+    bool hasPair = not na(prevPhX) and not na(prevPhY)
+    if showDownVtl and hasPair
+        int span = lastPhX - prevPhX
+        bool validDist = span > 0 and span <= maxPivotSpan and (bar_index - prevPhX) < 900
+        bool isDownward = lastPhY < prevPhY  // Rule 4: strict downward slope
+        if validDist and isDownward
+            float slope = (lastPhY - prevPhY) / float(span)
+            float shiftUp = 0.0
+            if adjustNoCut and span > 1
+                for k = prevPhX + 1 to lastPhX - 1
+                    int off = bar_index - k
+                    if off >= 0 and off < 950
+                        float lineAtK = prevPhY + slope * float(k - prevPhX)
+                        float pen = high[off] - lineAtK
+                        if pen > shiftUp
+                            shiftUp := pen
+
+            dnX1 := prevPhX
+            dnY1 := prevPhY + shiftUp
+            dnX2 := lastPhX
+            dnSlope := slope
+            dnBroken := false
+
+            if not na(dnLine)
+                line.delete(dnLine)
+            int endX = bar_index + extendBars
+            float endY = dnY1 + dnSlope * float(endX - dnX1)
+            dnLine := line.new(
+                 x1 = dnX1,
+                 y1 = dnY1,
+                 x2 = endX,
+                 y2 = endY,
+                 color = colDnVtl,
+                 width = 2,
+                 style = line.style_solid
+             )
+
+// Helper: build upward VTL from two confirmed pivot lows (enforcing Rule 4 & optional Rule 2)
+if not na(pl)
+    int newX = bar_index - pivotRight
+    float newY = pl
+    prevPlX := lastPlX
+    prevPlY := lastPlY
+    lastPlX := newX
+    lastPlY := newY
+
+    bool hasPair = not na(prevPlX) and not na(prevPlY)
+    if showUpVtl and hasPair
+        int span = lastPlX - prevPlX
+        bool validDist = span > 0 and span <= maxPivotSpan and (bar_index - prevPlX) < 900
+        bool isUpward = lastPlY > prevPlY  // Rule 4: strict upward slope
+        if validDist and isUpward
+            float slope = (lastPlY - prevPlY) / float(span)
+            float shiftDn = 0.0
+            if adjustNoCut and span > 1
+                for k = prevPlX + 1 to lastPlX - 1
+                    int off = bar_index - k
+                    if off >= 0 and off < 950
+                        float lineAtK = prevPlY + slope * float(k - prevPlX)
+                        float pen = lineAtK - low[off]
+                        if pen > shiftDn
+                            shiftDn := pen
+
+            upX1 := prevPlX
+            upY1 := prevPlY - shiftDn
+            upX2 := lastPlX
+            upSlope := slope
+            upBroken := false
+
+            if not na(upLine)
+                line.delete(upLine)
+            int endX = bar_index + extendBars
+            float endY = upY1 + upSlope * float(endX - upX1)
+            upLine := line.new(
+                 x1 = upX1,
+                 y1 = upY1,
+                 x2 = endX,
+                 y2 = endY,
+                 color = colUpVtl,
+                 width = 2,
+                 style = line.style_solid
+             )
+
+// Keep active lines extended as new bars arrive
+if barstate.islast
+    if not na(dnLine) and not na(dnX1) and not na(dnY1) and not na(dnSlope)
+        int endX = bar_index + extendBars
+        line.set_xy2(dnLine, endX, dnY1 + dnSlope * float(endX - dnX1))
+    if not na(upLine) and not na(upX1) and not na(upY1) and not na(upSlope)
+        int endX = bar_index + extendBars
+        line.set_xy2(upLine, endX, upY1 + upSlope * float(endX - upX1))
+
+// --- Confirmed Close Breakout Markers (first break per active line only) ---
+bool dnReady = showDownVtl and not dnBroken and not na(dnX1) and not na(dnX2) and not na(dnY1) and not na(dnSlope) and bar_index > dnX2 + 1
+float dnNow = dnReady ? dnY1 + dnSlope * float(bar_index - dnX1) : na
+float dnPrev = dnReady ? dnY1 + dnSlope * float(bar_index - 1 - dnX1) : na
+bool dnBreakEvent = dnReady and barstate.isconfirmed and close > dnNow and close[1] <= dnPrev
+if dnBreakEvent
+    dnBroken := true
+
+bool upReady = showUpVtl and not upBroken and not na(upX1) and not na(upX2) and not na(upY1) and not na(upSlope) and bar_index > upX2 + 1
+float upNow = upReady ? upY1 + upSlope * float(bar_index - upX1) : na
+float upPrev = upReady ? upY1 + upSlope * float(bar_index - 1 - upX1) : na
+bool upBreakEvent = upReady and barstate.isconfirmed and close < upNow and close[1] >= upPrev
+if upBreakEvent
+    upBroken := true
+
+plotshape(
+     showBreakouts and dnBreakEvent,
+     title = "Downward VTL Break Up",
+     style = shape.triangleup,
+     location = location.belowbar,
+     color = colDnVtl,
+     size = size.tiny,
+     text = "VTL+"
+ )
+plotshape(
+     showBreakouts and upBreakEvent,
+     title = "Upward VTL Break Down",
+     style = shape.triangledown,
+     location = location.abovebar,
+     color = colUpVtl,
+     size = size.tiny,
+     text = "VTL-"
+ )
+
+// --- Toggleable Hurst 1970 Nominal Model Table (Table II-1, p. 33) ---
+string tblPos = switch tablePosStr
+    "Bottom Right" => position.bottom_right
+    "Bottom Left" => position.bottom_left
+    "Top Left" => position.top_left
+    => position.top_right
+
+var table nomTbl = table.new(tblPos, 3, 14, border_width = 1, border_color = color.new(color.gray, 65))
+var bool nomTblBuilt = false
+
+if barstate.islast and showNominalTable and not nomTblBuilt
+    nomTblBuilt := true
+    color hdrBg = color.new(color.black, 15)
+    color rowBgA = color.new(color.black, 30)
+    color rowBgB = color.new(color.black, 42)
+    color txtMain = color.white
+    color txtDim = color.silver
+
+    table.cell(nomTbl, 0, 0, "Years", text_color = txtMain, bgcolor = hdrBg, text_size = size.tiny)
+    table.cell(nomTbl, 1, 0, "Months", text_color = txtMain, bgcolor = hdrBg, text_size = size.tiny)
+    table.cell(nomTbl, 2, 0, "Weeks", text_color = txtMain, bgcolor = hdrBg, text_size = size.tiny)
+
+    table.cell(nomTbl, 0, 1, "18", text_color = txtMain, bgcolor = rowBgA, text_size = size.tiny)
+    table.cell(nomTbl, 1, 1, "—", text_color = txtDim, bgcolor = rowBgA, text_size = size.tiny)
+    table.cell(nomTbl, 2, 1, "—", text_color = txtDim, bgcolor = rowBgA, text_size = size.tiny)
+
+    table.cell(nomTbl, 0, 2, "9", text_color = txtMain, bgcolor = rowBgB, text_size = size.tiny)
+    table.cell(nomTbl, 1, 2, "—", text_color = txtDim, bgcolor = rowBgB, text_size = size.tiny)
+    table.cell(nomTbl, 2, 2, "—", text_color = txtDim, bgcolor = rowBgB, text_size = size.tiny)
+
+    table.cell(nomTbl, 0, 3, "4.5", text_color = txtMain, bgcolor = rowBgA, text_size = size.tiny)
+    table.cell(nomTbl, 1, 3, "—", text_color = txtDim, bgcolor = rowBgA, text_size = size.tiny)
+    table.cell(nomTbl, 2, 3, "—", text_color = txtDim, bgcolor = rowBgA, text_size = size.tiny)
+
+    table.cell(nomTbl, 0, 4, "3", text_color = txtMain, bgcolor = rowBgB, text_size = size.tiny)
+    table.cell(nomTbl, 1, 4, "—", text_color = txtDim, bgcolor = rowBgB, text_size = size.tiny)
+    table.cell(nomTbl, 2, 4, "—", text_color = txtDim, bgcolor = rowBgB, text_size = size.tiny)
+
+    table.cell(nomTbl, 0, 5, "1.5", text_color = txtMain, bgcolor = rowBgA, text_size = size.tiny)
+    table.cell(nomTbl, 1, 5, "18", text_color = txtMain, bgcolor = rowBgA, text_size = size.tiny)
+    table.cell(nomTbl, 2, 5, "—", text_color = txtDim, bgcolor = rowBgA, text_size = size.tiny)
+
+    table.cell(nomTbl, 0, 6, "1", text_color = txtMain, bgcolor = rowBgB, text_size = size.tiny)
+    table.cell(nomTbl, 1, 6, "12", text_color = txtMain, bgcolor = rowBgB, text_size = size.tiny)
+    table.cell(nomTbl, 2, 6, "—", text_color = txtDim, bgcolor = rowBgB, text_size = size.tiny)
+
+    table.cell(nomTbl, 0, 7, "0.75", text_color = txtMain, bgcolor = rowBgA, text_size = size.tiny)
+    table.cell(nomTbl, 1, 7, "9", text_color = txtMain, bgcolor = rowBgA, text_size = size.tiny)
+    table.cell(nomTbl, 2, 7, "—", text_color = txtDim, bgcolor = rowBgA, text_size = size.tiny)
+
+    table.cell(nomTbl, 0, 8, "0.5*", text_color = txtMain, bgcolor = rowBgB, text_size = size.tiny)
+    table.cell(nomTbl, 1, 8, "6", text_color = txtMain, bgcolor = rowBgB, text_size = size.tiny)
+    table.cell(nomTbl, 2, 8, "26", text_color = txtMain, bgcolor = rowBgB, text_size = size.tiny)
+
+    table.cell(nomTbl, 0, 9, "0.25*", text_color = txtMain, bgcolor = rowBgA, text_size = size.tiny)
+    table.cell(nomTbl, 1, 9, "3", text_color = txtMain, bgcolor = rowBgA, text_size = size.tiny)
+    table.cell(nomTbl, 2, 9, "13", text_color = txtMain, bgcolor = rowBgA, text_size = size.tiny)
+
+    table.cell(nomTbl, 0, 10, "—", text_color = txtDim, bgcolor = rowBgB, text_size = size.tiny)
+    table.cell(nomTbl, 1, 10, "1.5", text_color = txtMain, bgcolor = rowBgB, text_size = size.tiny)
+    table.cell(nomTbl, 2, 10, "6.5", text_color = txtMain, bgcolor = rowBgB, text_size = size.tiny)
+
+    table.cell(nomTbl, 0, 11, "—", text_color = txtDim, bgcolor = rowBgA, text_size = size.tiny)
+    table.cell(nomTbl, 1, 11, "0.75", text_color = txtMain, bgcolor = rowBgA, text_size = size.tiny)
+    table.cell(nomTbl, 2, 11, "3.25", text_color = txtMain, bgcolor = rowBgA, text_size = size.tiny)
+
+    table.cell(nomTbl, 0, 12, "—", text_color = txtDim, bgcolor = rowBgB, text_size = size.tiny)
+    table.cell(nomTbl, 1, 12, "0.375", text_color = txtMain, bgcolor = rowBgB, text_size = size.tiny)
+    table.cell(nomTbl, 2, 12, "1.625", text_color = txtMain, bgcolor = rowBgB, text_size = size.tiny)
+
+    table.cell(nomTbl, 0, 13, "*Hurst 1970 Table II-1 (p. 33): 26w & 13w often appear combined near 18w. Verify Rule 3 manually.", text_color = color.orange, bgcolor = hdrBg, text_size = size.tiny)
+    table.merge_cells(nomTbl, 0, 13, 2, 13)
+
+// --- Alerts ---
+alertcondition(dnBreakEvent, title = "Downward VTL Break Up (Confirmed)", message = "Close broke above active downward candidate VTL.")
+alertcondition(upBreakEvent, title = "Upward VTL Break Down (Confirmed)", message = "Close broke below active upward candidate VTL.")

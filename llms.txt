@@ -1,0 +1,42 @@
+# Cyclic Analysis & J. M. Hurst Reference
+
+> Open educational repository by Emiciclo documenting classical public formulas from J. M. Hurst (1970, 1974), post-1970 public conventions (FLD, VTL), honest-tail Centered Moving Averages (CMA), standard Discrete Fourier Transform (DFT) spectral estimation, and the classical Bartels (1935) persistence test. Educational only; not financial advice; contains no proprietary software logic.
+
+## Repository Files
+
+- [README.md](README.md): Complete technical reference covering the Eight Principles (with 1974 vs. post-Hurst attribution), 1970 Table II-1 Nominal Model, FLD offsets (`floor(P/2)+1` vs. `floor(P/2)`), graphical and algorithmic VTL rules, non-repainting CMA tail math, DFT, and Bartels (1935).
+- [CITATION.cff](CITATION.cff): Machine-readable citation metadata (CFF 1.2.0) and primary bibliographic references.
+- [LICENSE](LICENSE): MIT License (2026 Emiciclo).
+- [tradingview/emiciclo-hurst-fld.pine](tradingview/emiciclo-hurst-fld.pine): Pine Script v6 educational indicator for Median-FLD, High-FLD, and Low-FLD without look-ahead bias.
+- [tradingview/emiciclo-hurst-cma-honest.pine](tradingview/emiciclo-hurst-cma-honest.pine): Pine Script v6 Centered Moving Average leaving the uncomputable right-edge tail blank.
+- [tradingview/emiciclo-hurst-vtl-nominal.pine](tradingview/emiciclo-hurst-vtl-nominal.pine): Pine Script v6 pivot-based VTL helper with parallel no-cut shift and toggleable Table II-1 nominal reference.
+- [tradingview/TRADINGVIEW-PUBLISH-GUIDE.md](tradingview/TRADINGVIEW-PUBLISH-GUIDE.md): Ready-to-publish TradingView metadata, tags, neutral descriptions, and screenshot checklist.
+- [python/spectral_bartels_demo.py](python/spectral_bartels_demo.py): Zero-dependency Python standard-library benchmark running OLS detrending, DFT amplitude/power spectrum, and classical Bartels (1935) significance testing on a seeded synthetic series (20, 40, and 80 bars plus Gaussian noise).
+- [python/requirements.txt](python/requirements.txt): Notes zero external dependencies (Python 3.8+ standard library only).
+
+## Canonical Cyclepedia EN References (Public)
+
+- [Cyclepedia (English)](https://www.emiciclo.com/cyclepedia/en/): Free multilingual trading encyclopedia curated by Emiciclo.
+- [Cyclic Analysis (Discipline Hub)](https://www.emiciclo.com/cyclepedia/en/hub/discipline-cyclic-analysis/): Hub organizing cyclic foundations, methods, and caveats.
+- [Hurst Tradition Hub](https://www.emiciclo.com/cyclepedia/en/hub/tradizione-hurst/): Full historical path across the 1970 book, 1974 article, and post-Hurst sources.
+- [Cyclic Analysis — Entry](https://www.emiciclo.com/cyclepedia/en/fondamenti/cyclic-analysis/): Core definitions, timing limits, and out-of-sample testing principles.
+- [Five Principles (1970 Book)](https://www.emiciclo.com/cyclepedia/en/fondamenti/five-principles-cyclic-model/): Principles documented directly in *Profit Magic* (1970).
+- [Eight Principles of Hurst's Cyclic Model](https://www.emiciclo.com/cyclepedia/en/fondamenti/eight-principles-cyclic-model-hurst/): Distinguishes the six names in Hurst (1974) from Hickson's teaching list of eight.
+- [Hurst Nominal Cycles](https://www.emiciclo.com/cyclepedia/en/fondamenti/hurst-nominal-cycles/): Table II-1 transcription, the "26-week" (21.4 +/- 3.5) DJIA example, and intraday attribution boundary.
+- [Price Motion Model](https://www.emiciclo.com/cyclepedia/en/fondamenti/price-motion-model/): Classical additive/multiplicative framing of trend, cyclic, and random components.
+- [FLD — Future Line of Demarcation](https://www.emiciclo.com/cyclepedia/en/glossario/fld/): Exact offsets for Median-, High-, and Low-FLDs, worked examples, and source boundaries.
+- [Valid Trend Line (VTL)](https://www.emiciclo.com/cyclepedia/en/glossario/valid-trend-line/): 1970 graphical VTL definition from Chapter 4, separated from later algorithmic conventions.
+- [Moving Averages as Filters in Hurst's Method](https://www.emiciclo.com/cyclepedia/en/metodologie/hurst/cyclic-moving-averages-hurst/): Centered moving average formula, frequency response, and trailing data gap.
+- [Phasing Analysis (Hurst)](https://www.emiciclo.com/cyclepedia/en/metodologie/hurst/phasing-analysis-hurst/): Hierarchical trough hypotheses (Entry, Extension, Completion) and source disclosure.
+- [Spectral Analysis According to Hurst](https://www.emiciclo.com/cyclepedia/en/fondamenti/spectral-analysis-hurst/): Chapter 11 overview, Nyquist/aliasing/leakage caveats, and empirical limits.
+- [Fourier Analysis According to Hurst](https://www.emiciclo.com/cyclepedia/en/fondamenti/fourier-analysis-hurst/): Lanczos centred Fourier procedure and comparison with modern DFT/FFT.
+- [After Profit Magic](https://www.emiciclo.com/cyclepedia/en/tradizione-hurst/after-the-book-hurst/): Primary vs. secondary source map of the post-1970 Hurst corpus.
+- [Cyclic Analysis (1974)](https://www.emiciclo.com/cyclepedia/en/tradizione-hurst/cyclic-analysis-1974/): Source record for J. M. Hurst's May 1974 *Reason* article.
+- [J. M. Hurst](https://www.emiciclo.com/cyclepedia/en/trader/j-m-hurst/): Biographical and bibliographical profile.
+- [Data Leakage and Look-Ahead Bias](https://www.emiciclo.com/cyclepedia/en/concetti/data-leakage-and-look-ahead-bias/): Why centered filters and revised parameters cannot be evaluated in hindsight.
+
+## Publisher & Ecosystem Links
+
+- [Emiciclo Official Website](https://www.emiciclo.com/): Publisher identity and public services.
+- [CycleSic Documentation](https://www.emiciclo.com/cyclepedia/en/emiciclo/cyclesic/): Overview and limits of the CycleSic terminal (note: publisher is vendor).
+- [Cyclepedia Editorial Policy](https://www.emiciclo.com/cyclepedia/en/hub/editorial-policy/): Evidence tiers, review labels, and correction workflow.
