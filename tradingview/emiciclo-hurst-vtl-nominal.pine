@@ -31,7 +31,7 @@
 
 indicator(
      title = "Emiciclo — Hurst VTL & Nominal Cycle Reference",
-     shorttitle = "Hurst VTL & Nominal",
+     shorttitle = "Hurst VTL",
      overlay = true,
      max_lines_count = 40,
      max_labels_count = 40,

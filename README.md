@@ -31,9 +31,9 @@ An open, vendor-neutral technical reference documenting classical public formula
 | [`llms.txt`](llms.txt) | Plain text / Markdown | Concise machine-readable index of repository files and canonical Cyclepedia links. |
 | [`CITATION.cff`](CITATION.cff) | CFF 1.2.0 YAML | Structured citation metadata and primary bibliographic entries. |
 | [`LICENSE`](LICENSE) | MIT | Open-source license (MIT, © 2026 Emiciclo). |
-| [`tradingview/emiciclo-hurst-fld.pine`](tradingview/emiciclo-hurst-fld.pine) | Pine Script v6 | Educational Median-, High-, and Low-FLD indicator with zero look-ahead and confirmed-bar Median crossings. |
-| [`tradingview/emiciclo-hurst-cma-honest.pine`](tradingview/emiciclo-hurst-cma-honest.pine) | Pine Script v6 | Retrospective Centered Moving Average leaving the uncomputable right-edge tail strictly blank. |
-| [`tradingview/emiciclo-hurst-vtl-nominal.pine`](tradingview/emiciclo-hurst-vtl-nominal.pine) | Pine Script v6 | Confirmed-pivot VTL helper (with optional Rule 2 parallel no-cut shift) plus toggleable Table II-1 reference. |
+| [`tradingview/emiciclo-hurst-fld.pine`](tradingview/emiciclo-hurst-fld.pine) | Pine Script v6 | Educational Median-, High-, and Low-FLD indicator with zero look-ahead and confirmed-bar Median crossings. ([TradingView](https://www.tradingview.com/script/8iNA2Hst-Emiciclo-Hurst-FLD-Median-High-Low/)) |
+| [`tradingview/emiciclo-hurst-cma-honest.pine`](tradingview/emiciclo-hurst-cma-honest.pine) | Pine Script v6 | Retrospective Centered Moving Average leaving the uncomputable right-edge tail strictly blank. ([TradingView](https://www.tradingview.com/script/B4GBdA6l-Emiciclo-Hurst-Centered-Moving-Average-Honest-Tail/)) |
+| [`tradingview/emiciclo-hurst-vtl-nominal.pine`](tradingview/emiciclo-hurst-vtl-nominal.pine) | Pine Script v6 | Confirmed-pivot VTL helper (with optional Rule 2 parallel no-cut shift) plus toggleable Table II-1 reference. ([TradingView](https://www.tradingview.com/script/BYbnriuY-Emiciclo-Hurst-VTL-Nominal-Cycle-Reference/)) |
 | [`tradingview/TRADINGVIEW-PUBLISH-GUIDE.md`](tradingview/TRADINGVIEW-PUBLISH-GUIDE.md) | Markdown | Titles, tags, neutral English descriptions, screenshot guides, and moderation compliance notes. |
 | [`python/spectral_bartels_demo.py`](python/spectral_bartels_demo.py) | Python 3.8+ (stdlib only) | Reproducible synthetic benchmark: OLS detrending, single-sided DFT, and classical Bartels (1935) test. |
 | [`python/requirements.txt`](python/requirements.txt) | Text | Confirms zero third-party Python dependencies. |
@@ -242,7 +242,7 @@ Rank    DFT P   DFT Amp  Int P    K   Mean R   z=R/M   p_Bartels    p_exactF   S
 
 *Control comparison (Bonferroni $\alpha = 0.05 / 113 = 0.00044$):* All three planted periods pass (`p_exactF`: $4.64\times 10^{-5}$, $0.0003$, $1.59\times 10^{-10}$). Representative noise controls (`17`, `29`, `53`, `97`) return `p_exactF` between `0.6253` and `0.9149` and fail significance cleanly. Note also why `P = 40` has slightly higher `p_exactF` (`0.0003`) than `P = 80` (`1.59e-10`): over a single 40-bar segment, the longer 80-bar sine is non-orthogonal to the 40-bar basis and adds deterministic alternating-sign leakage between consecutive segments.
 
-*Verification note on TradingView scripts:* The three Pine Script v6 files under `tradingview/` were verified statically (syntax, types, `int(math.floor(...))` v6 division rule, unconditional `ta.*` calls, balanced delimiters, buffer limits). Final compilation must be run inside TradingView's live Pine Editor before publishing.
+*Verification note on TradingView scripts:* The three Pine Script v6 files under `tradingview/` are published as open-source educational indicators on [Emiciclo's TradingView profile](https://www.tradingview.com/u/Emiciclo/#published-scripts): [Hurst FLD (Median / High / Low)](https://www.tradingview.com/script/8iNA2Hst-Emiciclo-Hurst-FLD-Median-High-Low/), [Hurst Centered Moving Average (Honest Tail)](https://www.tradingview.com/script/B4GBdA6l-Emiciclo-Hurst-Centered-Moving-Average-Honest-Tail/), and [Hurst VTL & Nominal Cycle Reference](https://www.tradingview.com/script/BYbnriuY-Emiciclo-Hurst-VTL-Nominal-Cycle-Reference/).
 
 ---
 
@@ -286,6 +286,7 @@ All URLs below point to free, public documentation on [Cyclepedia](https://www.e
 - [Emiciclo](https://www.emiciclo.com/) — publisher of Cyclepedia and CycleSic.
 - [CycleSic Documentation](https://www.emiciclo.com/cyclepedia/en/emiciclo/cyclesic/) — technical overview and disclosed limitations (publisher is vendor).
 - [Cyclepedia Editorial Policy](https://www.emiciclo.com/cyclepedia/en/hub/editorial-policy/) — editorial states, evidence levels, and review disclosures.
+- **Verified official channels:** [TradingView (`Emiciclo`)](https://www.tradingview.com/u/Emiciclo/#published-scripts) · [Trustpilot (`emiciclo.com`)](https://it.trustpilot.com/review/emiciclo.com) · [Cyclepedia EN](https://www.emiciclo.com/cyclepedia/en/)
 
 ---
 

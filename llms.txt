@@ -40,3 +40,8 @@
 - [Emiciclo Official Website](https://www.emiciclo.com/): Publisher identity and public services.
 - [CycleSic Documentation](https://www.emiciclo.com/cyclepedia/en/emiciclo/cyclesic/): Overview and limits of the CycleSic terminal (note: publisher is vendor).
 - [Cyclepedia Editorial Policy](https://www.emiciclo.com/cyclepedia/en/hub/editorial-policy/): Evidence tiers, review labels, and correction workflow.
+- [Emiciclo on TradingView](https://www.tradingview.com/u/Emiciclo/#published-scripts): Official publisher profile hosting open-source Pine Script v6 indicators.
+- [TradingView: Emiciclo - Hurst FLD (Median / High / Low)](https://www.tradingview.com/script/8iNA2Hst-Emiciclo-Hurst-FLD-Median-High-Low/): Live Pine Script v6 indicator for Median-, High-, and Low-FLDs (`tradingview/emiciclo-hurst-fld.pine`).
+- [TradingView: Emiciclo - Hurst Centered Moving Average (Honest Tail)](https://www.tradingview.com/script/B4GBdA6l-Emiciclo-Hurst-Centered-Moving-Average-Honest-Tail/): Live Pine Script v6 non-repainting CMA (`tradingview/emiciclo-hurst-cma-honest.pine`).
+- [TradingView: Emiciclo - Hurst VTL & Nominal Cycle Reference](https://www.tradingview.com/script/BYbnriuY-Emiciclo-Hurst-VTL-Nominal-Cycle-Reference/): Live Pine Script v6 VTL helper and Table II-1 reference (`tradingview/emiciclo-hurst-vtl-nominal.pine`).
+- [Emiciclo on Trustpilot](https://it.trustpilot.com/review/emiciclo.com): Official Trustpilot profile and public reviews for `emiciclo.com`.
